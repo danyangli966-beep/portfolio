@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>激光回波检测 · 李丹阳</title>
+  <meta name="description" content="调节信噪比和欺骗回波，体验激光回波提取、波形重建、干扰分离和真实数据验证。">
+  <meta name="theme-color" content="#060907">
+  <link rel="icon" href="../assets/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/site.css">
+  <link rel="stylesheet" href="../assets/case.css">
+  <script defer src="../assets/icons.js"></script>
+  <script defer src="../assets/site.js"></script>
+  <script defer src="../assets/signal.js"></script>
+  <script defer src="../assets/controls.js"></script>
+  <script defer src="data.js"></script>
+  <script defer src="echo.js"></script>
+  <script defer src="samples.js"></script>
+  <script defer src="extract.js"></script>
+  <script defer src="lab.js"></script>
+  <link rel="stylesheet" href="echo.css">
+  <link rel="stylesheet" href="../assets/motion.css">
+  <script defer blocking="render" src="../assets/motion.js"></script>
+</head>
+<body data-root="../">
+  <header class="header" id="top"></header>
+  <main>
+    <div class="case-links">
+      <a class="back" href="../portfolio.html#work"><i data-icon="ArrowLeft"></i> 精选项目</a>
+      <div><a href="#experience">提取</a><a href="#process">流程</a><a href="#cases">复盘</a><a href="#validation">验证</a><a href="#compare">竞品</a></div>
+    </div>
+    <section class="banner panel">
+      <div>
+        <div class="eyebrow">02 &nbsp; / &nbsp; 2025.10 — 至今</div>
+        <h1>激光回波检测</h1>
+        <p>在噪声和相似脉冲里，提取真实目标的回波。</p>
+        <a href="#experience" class="button">体验回波提取 <i data-icon="ArrowDownRight"></i></a>
+      </div>
+      <figure class="signal-art"><canvas class="terrain" aria-hidden="true"></canvas><figcaption>20 MHz &nbsp; / &nbsp; 波形示意</figcaption></figure>
+    </section>
+    <section class="brief">
+      <div>
+        <h2>野外激光探测</h2>
+        <p class="role">产品负责人 · 算法方案与验证</p>
+      </div>
+      <div>
+        <p>遥感测距、激光雷达障碍物感知和安防探测都依赖可靠的回波。设备在野外会遇到环境噪声、电磁干扰和回波混叠。弱信号被淹没，真实目标就会漏检。空白帧里报出目标，又会误触发上层系统。</p>
+        <p>我把研发拆成波形重建、干扰分离和目标检测三项任务。每轮从失败样本找原因，用漏检、虚警与定位误差选择方案，推动交付可复现的实验和对照结果，为装备迭代提供依据。</p>
+      </div>
+    </section>
+    <section id="experience" class="chapter analysis" data-reveal>
+      <div class="eyebrow">01 &nbsp; / &nbsp; 产品体验</div>
+      <h2>四个峰，哪一个来自真实目标？</h2>
+      <p>工程师调试设备时，先看原始采样，再判断哪一段值得保留。匹配滤波会增强所有形状相似的脉冲。试着只取最强峰，再用另一帧的到达时间辅助选择。</p>
+      <section class="lab testbox">
+        <div class="lab-title">
+          <div><h3>回波提取实验台</h3><p class="note">仿真回放 · 20 MHz · 20,000 点</p></div>
+          <button class="reset">重置</button>
+        </div>
+        <div class="lab-inputs">
+          <label>欺骗回波
+            <select id="decoy">
+              <option value="0">无欺骗脉冲</option>
+              <option value="1">D1　远距假峰</option>
+              <option value="2">D2　部分重叠</option>
+              <option value="3" selected>D3　三个假峰</option>
+              <option value="4">D4　非对称脉冲</option>
+            </select>
+          </label>
+          <label class="snr">峰值信噪比 <output for="snr">10 dB</output>
+            <input id="snr" type="range" min="-15" max="10" step="1" value="10">
+          </label>
+          <div>提取方式
+            <div class="switch detector" role="group" aria-label="提取方式">
+              <button class="option">参考帧辅助</button><button class="option">只取最强峰</button>
+            </div>
+          </div>
+        </div>
+        <div aria-live="polite" class="lab-status">
+          <dl class="numbers">
+            <div><dt>检测判定</dt><dd></dd></div>
+            <div><dt>估计时刻 (μs)</dt><dd></dd></div>
+            <div><dt>绝对误差 (μs)</dt><dd></dd></div>
+          </dl>
+        </div>
+        <div class="scope">
+          <p class="unit">横轴　时间 (μs)　　纵轴　幅值 (V)</p>
+          <div class="scope-title"><span>原始采样与滤波响应</span><button class="zoom" aria-pressed="false">放大目标区</button></div>
+          <canvas id="overview" role="img" aria-label="含噪声的原始采样和匹配滤波响应，横轴为时间，竖线为估计位置"></canvas>
+          <div class="legend"><span>原始采样</span><span>匹配滤波</span><span>估计位置</span></div>
+          <div class="scope-title"><span>提取结果与仿真真值</span><span id="window-label"></span></div>
+          <canvas id="recovery" role="img" aria-label="重建回波与仿真目标对比，只用真值核验结果"></canvas>
+          <div class="legend"><span class="estimate">提取波形</span><span class="truth">仿真目标</span><span class="spoof">欺骗脉冲</span></div>
+        </div>
+
+        <p id="reason"></p>
+        <p id="scene-hint" class="note"></p>
+        <details class="method">
+          <summary>数据来源与判定方法</summary>
+          <p>默认 D3、10 dB 对应实验 8 原始输入。其他组合复用同一条噪声记录，按信噪比缩放，叠加工程中的目标和所选干扰。信噪比越低，噪声越强。每次切换只重算这一帧。</p>
+          <p>浏览器使用 601 点高斯模板做匹配滤波。只取最强峰时搜索全窗。辅助模式假设目标位置稳定，用独立的 0 dB 无欺骗仿真帧得到 500.25 μs 的参考位置，在前后 12 μs 内寻找候选，并比较单峰和双峰拟合。显著性门限设为滤波后噪声标准差的 4.5 倍。</p>
+          <p>检测后再与 500 μs 仿真真值核对，误差不超过 1 μs 计为检出。辅助模式依赖可靠参考，目标快速移动或干扰与目标完全重合时可能失效。这是网页版演示算法，未运行完整多帧系统或神经网络。</p>
+        </details>
+        <div class="sources">
+          <button class="plot-link" data-plot="Fig8_ScenD_Spoofing.png" data-ink="model">D1–D4 建模波形图 <i data-icon="ArrowUpRight"></i></button>
+          <button class="plot-link" data-plot="Fig8_Exp8_D3_MultiSpoof.png" data-ink="filter">D3 匹配滤波图 <i data-icon="ArrowUpRight"></i></button>
+        </div>
+      </section>
+      <section class="route-map" id="process">
+        <h3>研发流程</h3>
+        <p>先复现失败，再分别验证两条路线。点击节点查看对应的实验和取舍。</p>
+        <div class="steps">
+          <a href="#experience"><span>01</span>激光回波信号仿真</a><i data-icon="ArrowRight"></i>
+          <a href="#experience"><span>02</span>匹配滤波增强回波</a><i data-icon="ArrowRight"></i>
+          <a href="#candidates"><span>03</span>候选特征提取与分类</a><i data-icon="ArrowRight"></i>
+          <a href="#multi"><span>04</span>多帧检测性能评价</a>
+        </div>
+        <div class="down"><i data-icon="ArrowRight"></i></div>
+        <a class="problem" href="#cases">发现强干扰、重叠回波及误报问题</a>
+        <div class="fork"></div>
+        <div class="branches">
+          <a href="#traditional"><strong>传统信号处理路线</strong><span>AR(1) 回波分解</span><span>自适应门限</span></a>
+          <a href="#network"><strong>深度学习路线</strong><span>CNN-Transformer</span><span>置信度校准</span></a>
+        </div>
+        <div class="fork merge"></div>
+        <a class="finish" href="#validation">空间信息与真实数据验证 <i data-icon="ArrowDownRight"></i></a>
+      </section>
+      <div class="rows">
+        <article id="candidates"><div>
+          <h3>候选特征提取与分类</h3>
+          <img class="peak-strip" src="d3-peaks.svg" loading="lazy" width="360" height="119" alt="D3 仿真在 10 dB 下的匹配滤波响应，绿色标出 500 微秒的真实目标，紫色标出 400、550、650 微秒的三个假峰">
+        </div><div>
+          <p>检测工程师看到四个相似峰时，仅看每个峰的高度和宽度很难判断真假。我在 11 项局部特征上加入同帧候选数、幅值排名、邻峰间距等 6 项信息，让分类器能比较同一帧里的候选。</p>
+          <p>1,368 个候选的分类 F1 从 63.86% 升到 66.50%。但单看 D3 随机多假峰组，51 个目标的召回率从 86.27% 降到 60.78%。这让我把多假峰单独列为验收场景，避免整体分数掩盖退步。</p>
+        </div></article>
+        <article id="multi"><h3>多帧检测性能评价</h3><div>
+          <p>上层系统根据连续测量触发动作。单帧分数再高，持续跟错峰也会让设备误触发。我把验收拆成三项，有目标时是否选对、无目标时是否虚警、选对后的定位误差有多大。</p>
+          <p>复算 360 条历史合成验证序列，时序方案相较匹配滤波加门限，严格检出率从 69.88% 升至 72.88%，无目标帧虚警率从 84.38% 降至 39.17%。但成功定位后的均方根误差从 0.812 增至 1.920 μs。时序确认减少了虚警，却没有同时改善测距精度。</p>
+        </div></article>
+      </div>
+      <section class="testbox gallery" id="cases">
+        <h3>失败案例复盘</h3>
+        <p>周期性尖脉冲落在回波附近，可能被当成第二个目标。我把这类干扰单独建模，再与回波一起拟合。切换案例，对照上图的混合输入和下图的重建结果。</p>
+        <div class="switch gallery-options" role="group" aria-label="选择回波案例">
+          <button class="option">漏检</button><button class="option">误拆</button><button class="option">弱双峰</button>
+        </div>
+        <div class="example">
+          <button class="original" aria-label="放大当前波形图"><img class="waveform" data-ink="sequence" loading="lazy" src="Sequence_360.png" alt="序列 360 的 MATLAB 原始波形与重建对照图"></button>
+          <div aria-live="polite">
+            <span class="sequence"></span>
+            <h4></h4><p></p>
+            <button class="full-image">放大波形图 <i data-icon="ArrowUpRight"></i></button>
+          </div>
+        </div>
+        <p class="note">来自 12 帧历史开发样本，含 10 个单峰、1 个双峰和 1 个空白帧。单峰匹配从 5 个增至 10 个，两种方法均未完整分离这一个双峰。</p>
+      </section>
+      <div class="rows">
+        <article id="traditional"><h3>传统路线 · 回波分解</h3><div>
+          <p>背景噪声会连续起伏，几个相邻采样点同时变高，可能只是一段噪声。我用静默段估算相邻噪声的相关性，再用 AR(1) 分解比较零峰、单峰和双峰，给多余分量加上惩罚。</p>
+          <p>同批 864 帧历史仿真回放里，正确匹配从 739 个增至 903 个，共 1,008 个真实分量。144 个空白帧仍有 34 帧虚警。因此我把整帧是否输出单独交给自适应门限判断。</p>
+        </div></article>
+      </div>
+      <h3>虚警降下来，弱目标还在吗？</h3>
+      <p>工程师切换到噪声更强的环境时，固定门限可能失效。我用采集前 60 微秒的静默段估算噪声，再判断这一帧的匹配响应是否可信。下方是另一批留出测试，分别比较同组内开关门限的效果。</p>
+      <div class="testbox guard">
+        <h3>自适应门限</h3>
+        <div class="switches">
+          <div class="switch noise" role="group" aria-label="噪声场景">
+            <button class="option" aria-pressed="true">常规噪声</button><button class="option" aria-pressed="false">增强噪声</button>
+          </div>
+          <div class="switch gate" role="group" aria-label="门限开关">
+            <button class="option" aria-pressed="true">关闭门限</button><button class="option" aria-pressed="false">开启门限</button>
+          </div>
+        </div>
+        <div class="tiles" aria-hidden="true"></div>
+        <p class="note">每一格代表 1 个合成空白帧，亮格为误报，按数量排列。每组共 1,920 帧。</p>
+        <div aria-live="polite">
+          <dl class="numbers">
+            <div><dt>空白误报帧</dt><dd></dd></div><div><dt>分量召回率</dt><dd></dd></div><div><dt>分量 F1</dt><dd></dd></div>
+          </dl>
+          <p class="decision"></p>
+        </div>
+      </div>
+      <div class="rows">
+        <article><h3>空白帧拒报</h3><div>
+          <p>常规噪声下，开启门限后，空白帧误报从 472 帧降到 1 帧，原本正确的 11,937 个回波分量全部保留，召回率维持 88.82%。但现场最担心的是弱目标也被一起过滤，我又单独检查了增强噪声和孤立弱峰。</p>
+          <p>换成增强噪声，误报从 273 帧降到 7 帧，却少找回 25 个真实分量。在另一组 1,280 个孤立弱单峰中，门限开启后召回率只有 55.70%。如果业务更怕漏掉微弱目标，我会额外保留被拒的原始波形，供工程师回看。</p>
+        </div></article>
+        <article id="network"><div>
+          <h3>深度学习路线 · 相邻回波分离</h3>
+          <figure class="model-results" aria-label="静态合成对照">
+            <figcaption><span>CNN</span><span>CNN-Transformer</span></figcaption>
+            <div>双峰完整匹配率</div>
+            <div class="score-pair">
+              <span style="--score:68.37%">68.37%</span>
+              <span style="--score:74.37%">74.37%</span>
+            </div>
+            <div>宽单峰误拆率</div>
+            <div class="score-pair">
+              <span style="--score:7.10%">7.10%</span>
+              <span style="--score:11.74%">11.74%</span>
+            </div>
+          </figure>
+        </div><div>
+          <p>调试人员看到一个宽峰时，需要区分它是单个宽回波，还是两个紧邻的回波。我在 CNN 上增加 Transformer 自注意力，让网络比较峰两侧的形状。为避免按测试成绩调门限，我先在独立校准集上选择 F1 最高的计数置信度门限，再固定它做留出测试。</p>
+          <p>在静态合成对照中，加入自注意力后，双峰完整匹配率从 68.37% 升到 74.37%，宽单峰误拆率也从 7.10% 升到 11.74%。两类各有 7,168 次观测，取三个初始化的均值。</p>
+          <p>在 17,408 次静态留出观测上，CNN-Transformer 的 F1 达到 93.50%，换成 4,608 帧连续迁移场景后为 70.19%。我把网络保留为分峰对照，单独报告迁移结果，避免用静态成绩替代整机表现。</p>
+        </div></article>
+        <article id="validation"><div>
+          <h3>四象限空间验证</h3>
+          <figure class="spatial-results">
+            <figcaption>不同空间分布 · 间距 2.2 μs</figcaption>
+            <div>四路求和 <b>7 / 24</b></div>
+            <div>保留四象限 <b>22 / 24</b></div>
+          </figure>
+        </div><div>
+          <p>如果时间上挨得很近的回波来自不同方向，能否保留接收器四个象限各自的能量，帮助分开它们？我用同一批合成观测，对照四路求和与保留空间分布两种方式。</p>
+          <p>间距 2.2 μs 时，不同空间分布的常规双峰完整匹配从 7/24 增至 22/24。同空间分布仍为 8/24。只有额外观测能区分两个表面，增加通道才体现出收益。</p>
+        </div></article>
+      </div>
+      <section class="testbox timing">
+        <h3>实测单表面取时</h3>
+        <p>面对一个反射面，直接取最高点容易受采样波动影响。试试将整段波形与仪器响应做相关。浏览器会重算 64 条射线的距离，标出当前射线选中的采样点。</p>
+        <div class="switch" role="group" aria-label="测距算法">
+          <button class="option" aria-pressed="true">直接取峰</button><button class="option" aria-pressed="false">响应相关</button>
+        </div>
+        <div class="trace">
+          <svg viewBox="0 0 640 148" role="img" aria-label="实测回波直方图局部，亮线为选中的采样点">
+            <path class="histogram"></path>
+            <path class="chosen" d="M0 0V148"></path>
+          </svg>
+          <label>射线 <output for="ray">04 / 64</output><input id="ray" type="range" min="1" max="64" value="4" aria-label="实测射线序号"></label>
+        </div>
+        <dl class="numbers" aria-live="polite">
+          <div><dt>当前测距 (m)</dt><dd></dd></div><div><dt>参考距离 (m)</dt><dd></dd></div><div><dt>整体 RMSE (m)</dt><dd></dd></div>
+        </dl>
+        <p class="note">SP-TransientBench Group 1 中预筛的 64 条单表面射线，以 Livox 平面距离为参考。RMSE 是整组测距的均方根误差，单条射线可能没有改善。这组数据无法验证真实双峰分离效果。</p>
+      </section>
+    </section>
+    <section id="compare" class="chapter analysis" data-reveal>
+      <div class="eyebrow">02 &nbsp; / &nbsp; 竞品对比</div>
+      <h2>从分开两个回波到交付两个距离</h2>
+      <p>设想激光穿过铁丝网，打到后方墙面。调试人员关心前后两个表面是否都被找到，使用距离数据的人还要问，第一个值究竟指向哪里？</p>
+      <div class="rows">
+        <article><h3>RIEGL · 先保留多个表面</h3><div>
+          <p>RIEGL VUX-240 系列把回波数字化和在线波形处理放在传感器端，用多目标分辨能力支持植被测绘。树冠和地面都可能是有用的反射面，只给最高的一个峰就可能丢失下层结构。</p>
+          <p>我的场景还有另一类峰，来自周期干扰或相似脉冲。多报一个峰有时反而增加虚警。我会借鉴它保留多目标信息的思路，先保留原波形和候选，再依据任务决定哪些距离可以交付。验收时同时检查双峰完整率和宽单峰误拆率。</p>
+        </div></article>
+        <article><h3>Ouster · 先选出，再排序</h3><div>
+          <p>Ouster 双回波模式给每束光最多保留两个最强回波，再按强度或距离排序。避障时可以让较近的点排在前面，查看遮挡物后的表面时可以让较远的点优先。两个选项改变的是读取顺序。</p>
+          <p>我的算法处理更靠前的一步。相邻回波可能已经叠成一个峰，如果弱峰在分解时丢失，后续换排序也找不回来。反过来，误拆的第二个峰还可能让下游多认出一个表面。</p>
+        </div></article>
+        <article><h3>让输出含义可见</h3><div>
+          <p>我会借鉴它把输出顺序明确交给使用者的方式，在原型中分开设置「接受几个回波」和「优先显示哪个」。切换排序时保留同一组候选和原始波形，让工程师看得出变化来自算法还是显示规则。</p>
+          <p>验证时，我会固定同一批含近邻双峰和宽单峰的波形，让使用者分别找出最近表面和最强表面。观察误选次数与回看耗时，判断这两个设置是否真的降低了理解成本。</p>
+        </div></article>
+      </div>
+      <div class="sources"><a target="_blank" rel="noopener" href="https://www.riegl.com/en-usa/products/detail/riegl-vux-240-24">RIEGL 在线波形处理 <i data-icon="ArrowUpRight"></i></a><a target="_blank" rel="noopener" href="https://static.ouster.dev/sensor-docs/image_route1/image_route3/sensor_data/sensor-data.html">Ouster 双回波说明 <i data-icon="ArrowUpRight"></i></a><a target="_blank" rel="noopener" href="https://github.com/shuinb/SP-TransientBench">实测数据来源 <i data-icon="ArrowUpRight"></i></a></div>
+    </section>
+    <section class="chapter end" data-reveal>
+      <div class="eyebrow">03 &nbsp; / &nbsp; 行业思考</div>
+      <h2>没有距离，也要给出原因</h2>
+      <p>测距界面只留一个空格，工程师很难分清是没有发现目标、证据不足，还是采集异常。我会让界面保留拒报原因和原始波形。点开一次虚警，AI 可以调出相似失败样本，并排展示两套参数下的结果，工程师再决定是否改动配置。</p>
+      <p>对这一类感知产品，我会把真实多表面数据上的漏检和误拆纳入上线条件。单表面测距改善，只能支持当前这一阶段的交付。</p>
+      <a class="back" href="../portfolio.html#work"><i data-icon="ArrowLeft"></i> 返回精选项目</a>
+    </section>
+  </main>
+  <footer id="contact" data-reveal></footer>
+  <!-- 仅调整 MATLAB 图表在浏览器中的显示色，保留原始数据和图例。 -->
+  <svg class="inks" aria-hidden="true" color-interpolation-filters="sRGB">
+    <defs>
+      <filter id="sequence-ink">
+        <feColorMatrix result="fits" values="1.15 -3.06 .98 0 .93   .22 -2.36 1.16 0 .98   -2.01 3.13 -2.08 0 .96   0 0 0 1 0"/>
+        <feColorMatrix in="SourceGraphic" values="0 .7 -.7 0 0   -1 2 -1 0 0   0 0 0 0 0   0 0 0 1 0"/>
+        <feBlend in2="fits" mode="lighten"/>
+      </filter>
+      <filter id="model-ink">
+        <feColorMatrix values="-.19 -.05 -.72 0 .96   0 -.55 -.47 0 1.02   -.62 -.07 -.32 0 1.01   0 0 0 1 0"/>
+      </filter>
+      <filter id="filter-ink">
+        <!-- 实验 8 的绿、紫标记与图中文字对应，单独保留。 -->
+        <feColorMatrix result="waves" values=".05 -.34 -.46 0 .75   0 -.55 -.45 0 1   -.34 -.46 -.02 0 .82   0 0 0 1 0"/>
+        <feColorMatrix in="SourceGraphic" values="1 -1 1 0 -1   -1 1 -1 0 0   1.2 -1.2 1.2 0 -1.2   0 0 0 1 0"/>
+        <feBlend in2="waves" mode="lighten"/>
+      </filter>
+    </defs>
+  </svg>
+  <dialog class="viewer" aria-labelledby="plot-title">
+    <div class="viewer-bar">
+      <strong id="plot-title"></strong>
+      <button class="magnify" aria-pressed="false">放大</button>
+      <button class="close" aria-label="关闭波形图" autofocus><i data-icon="X"></i></button>
+    </div>
+    <div class="viewport" tabindex="0"><img class="waveform" alt=""></div>
+  </dialog>
+</body>
+</html>

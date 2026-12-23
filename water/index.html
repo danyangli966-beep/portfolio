@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>水域多模态巡检 · 李丹阳</title>
+  <meta name="description" content="体验铁路桥梁水域巡检中的小目标框选、分级复核与事件级评测。">
+  <meta name="theme-color" content="#060907">
+  <link rel="icon" href="../assets/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/site.css">
+  <link rel="stylesheet" href="../assets/case.css">
+  <script defer src="../assets/icons.js"></script>
+  <script defer src="../assets/site.js"></script>
+  <script defer src="../assets/controls.js"></script>
+  <script defer src="water.js"></script>
+  <link rel="stylesheet" href="water.css">
+  <link rel="stylesheet" href="../assets/motion.css">
+  <script defer blocking="render" src="../assets/motion.js"></script>
+</head>
+<body data-root="../">
+  <header class="header" id="top"></header>
+  <main>
+    <div class="case-links">
+      <a class="back" href="../portfolio.html#work"><i data-icon="ArrowLeft"></i> 精选项目</a>
+      <div><a href="#recording">录屏</a><a href="#experience">框选</a><a href="#fusion">复核</a><a href="#compare">竞品</a><a href="#thinking">思考</a></div>
+    </div>
+    <section class="banner panel">
+      <div>
+        <div class="eyebrow">01 &nbsp; / &nbsp; 2025.10 — 2026.06</div>
+        <h1>水域多模态巡检</h1>
+        <p>铁路桥下，怎样少漏掉一件漂浮垃圾？</p>
+        <a href="#recording" class="button">看真机录屏 <i data-icon="ArrowDownRight"></i></a>
+      </div>
+      <figure><img src="bridge.png" alt="列车驶过水域上方的铁路桥梁"><figcaption>AI 场景示意</figcaption></figure>
+    </section>
+    <section class="brief">
+      <div>
+        <h2>铁路桥梁水域巡检</h2>
+        <p class="role">多模态策略设计 · 事件级评测</p>
+      </div>
+      <div>
+        <p>值班员需要知道铁路桥下的水面有没有漂浮垃圾。塑料袋、泡沫板和水瓶形态各异，现场标注样本又少。只靠 YOLOv8 定位已学过的目标，容易漏掉没见过的样子。</p>
+        <p>我引入 CLIP，用文字描述补充难以收集的样本。两路发现的垃圾先取并集，再按证据强弱决定是否调用 Qwen3-VL 复核。我负责这套策略和事件级评测，并参与 RK3588 端侧部署。</p>
+      </div>
+    </section>
+    <section id="recording" class="chapter analysis" data-reveal>
+      <div class="eyebrow">01 &nbsp; / &nbsp; 产品体验</div>
+      <h2>巡检系统如何识别船只？</h2>
+      <p>巡检员回看视频时，要先排除正常通行的船只。录屏开始时，YOLOv8 已框出船只，CLIP 将匹配到的英文描述“a photo of a small white boat on the river”映射为中文类别“水面设施”。</p>
+      <div class="recording">
+        <div><strong>真机运行录屏</strong><span>00:13 &nbsp; / &nbsp; 无声</span></div>
+        <video controls playsinline preload="none" width="1280" height="624" aria-label="真机运行录屏，YOLOv8 识别船只，CLIP 判为水面设施" poster="inspection-poster.jpg" src="inspection.mp4#t=0.01"></video>
+        <div><a target="_blank" rel="noopener" href="inspection.mp4#t=0.01">单独播放 <i data-icon="ArrowUpRight"></i></a></div>
+      </div>
+    </section>
+    <section id="experience" class="chapter analysis" data-reveal>
+      <div class="eyebrow">01 &nbsp; / &nbsp; 交互回放</div>
+      <h2>同一只瓶子，为什么看漏了？</h2>
+      <p>值班员回看一帧河面视频时，肉眼能看到瓶子，模型却可能判为干净水面。CLIP 从整幅图提取信息，小目标容易被大面积背景淹没。点击瓶子，试试缩小取景范围。</p>
+      <div class="demo">
+        <button class="scene" aria-label="切换整帧与瓶子选区" aria-pressed="false">
+          <img src="river.png" alt="深绿水面上，画面中央漂着一只小塑料瓶">
+          <span class="reticle"></span><span class="image-note">AI 场景示意</span>
+        </button>
+        <div class="console">
+          <h3>水面选区分类</h3>
+          <div class="switch" role="group" aria-label="取景范围">
+            <button class="option" aria-pressed="true">整帧</button><button class="option" aria-pressed="false">框选瓶子</button>
+          </div>
+          <div class="results" aria-live="polite">
+            <div class="meter"><span>干净水面</span><b>65%</b><i></i></div>
+            <div class="meter"><span>垃圾类</span><b>15%</b><i></i></div>
+            <p></p>
+          </div>
+        </div>
+      </div>
+      <p class="note">回放工程中塑料瓶合成样本的 CLIP 结果，仅列五类中的两类。配图用于演示选区，分数来自原测试记录，未在浏览器运行模型。</p>
+      <div class="rows">
+        <article><div>
+          <h3>目标定位与中文分类</h3>
+          <a class="detection-frame" href="river-detection.png" target="_blank" rel="noopener" title="查看完整检测图">
+            <img loading="lazy" width="1070" height="590" src="river-detection.png" alt="水面检测图，瓶子 87%、泡沫箱 79%、树枝 62%，CLIP 显示垃圾类漂浮物 78%。点击查看大图">
+          </a>
+        </div><div>
+          <p>回看桥下画面时，值班员先要知道看哪里，再判断看到了什么。YOLOv8 提供目标框，CLIP 把水面选区与英文描述相匹配，再按预设映射显示中文类别，现场人员不必读英文提示词。</p>
+          <div class="label-map">
+            <span lang="en">a photo of a plastic bottle floating on the water</span>
+            <i data-icon="ArrowRight"></i><strong>垃圾类漂浮物</strong>
+          </div>
+          <p>把“干净水面”也作为一类，模型才有机会判断没有漂浮物。框选后垃圾类从 15% 升到 36%，仍然偏低。无人值守时没人替模型框选，我会优先验证固定水面分区能补回多少小目标。</p>
+        </div></article>
+        <article><div>
+          <h3>天气识别</h3>
+          <div class="light-samples">
+            <figure><img loading="lazy" src="water-light.jpg" alt="明亮水面上漂浮的塑料瓶"><figcaption>亮水面</figcaption></figure>
+            <figure><img loading="lazy" src="water-shadow.jpg" alt="暗色水面上的塑料瓶与局部反光"><figcaption>暗水面</figcaption></figure>
+          </div>
+        </div><div>
+          <p>遇到反光或阴影，巡检员需要知道拍摄时的光照条件。产品方案让 Qwen3-VL 判断晴天或阴天，把天气随事件保存，方便按天气回看误报。天气只提供背景，不能单独决定水里有没有垃圾。</p>
+          <p class="note">当前端侧代码可核对的天气输出为下雨、下雪和天气正常。晴阴分类按产品方案展示，暂无该版本实测数据。</p>
+        </div></article>
+      </div>
+      <section class="testbox fusion" id="fusion">
+        <h3>候选合并与二次复核</h3>
+        <p>同一帧、同一水面选区，两路模型意见不同怎么办？先保留任一路发现的线索，避免漏掉陌生垃圾。再把分歧交给 Qwen，避免所有线索都直接打断值班员。</p>
+        <div class="switch evidence" role="group" aria-label="两路模型命中情况">
+          <button class="option">仅 CLIP</button><button class="option">仅 YOLO</button><button class="option">双路达标</button><button class="option">均未命中</button>
+        </div>
+        <div class="route" aria-live="polite">
+          <div><span>01　取并集</span><strong></strong></div>
+          <div><span>02　Qwen 复核</span><strong></strong></div>
+          <div><span>03　值班员收到</span><strong></strong></div>
+        </div>
+        <div class="review">
+          <p>模拟 Qwen 的二次判断</p>
+          <div class="switch verdict" role="group" aria-label="模拟 Qwen 复核结果">
+            <button class="option">不确定</button><button class="option">是垃圾</button><button class="option">非垃圾</button>
+          </div>
+        </div>
+        <p class="outcome" aria-live="polite"></p>
+        <p class="note">规则演示。只有区域证据就保留选区，不补画目标框。低分或类别冲突同样进入复核。浏览器不运行模型。</p>
+      </section>
+      <div class="rows">
+        <article><h3>端侧任务调度</h3><div>
+          <p>设备连续回放视频时，RK3588 上的大模型分析一帧约需 20 秒。逐帧排队会让值班员看到过时的结果。工程把检测与分类设为每秒一次，天气分析默认每 30 秒取样，队列只留最新帧。</p>
+          <p>这样的取舍可能错过短暂出现的垃圾。若把目标复核接入端侧，我会把原始候选截图和时间一起保留，分别记录高峰期的复核等待时间和错过的事件数。</p>
+        </div></article>
+      </div>
+      <section class="testbox evaluation" id="evaluation">
+        <h3>事件级评测</h3>
+        <p>同一只瓶子可能连续出现几十帧。我合并相邻告警并匹配标注事件，比较了 6 种策略。这里选出两种，看看在同一批 3,600 条合成记录、12 个标注事件中，值班员被误报打断了几次。</p>
+        <div class="switch" role="group" aria-label="告警策略">
+          <button class="option" aria-pressed="true">任一路命中</button><button class="option" aria-pressed="false">分级复核</button>
+        </div>
+        <dl class="numbers" aria-live="polite">
+          <div><dt>事件 F1</dt><dd>74.07%</dd></div>
+          <div><dt>事件召回率</dt><dd>83.33%</dd></div>
+          <div><dt>误报次数</dt><dd>5 次</dd></div>
+        </dl>
+        <p class="note">两种策略均检出 10 个事件，漏掉 2 个。按召回率与 F1 反推，误报从 5 次降至 2 次，减少 60%。回放采用预设复核答案，只验证分级策略，实际 Qwen 复核效果需要用现场视频验证。</p>
+      </section>
+    </section>
+    <section id="compare" class="chapter analysis" data-reveal>
+      <div class="eyebrow">02 &nbsp; / &nbsp; 竞品对比</div>
+      <h2>看见垃圾，离发出告警还有多远？</h2>
+      <p>桥下漂过一个瓶子，和桥墩前持续聚集的一片杂物，需要不同的处理方式。我对照了两个决策环节，先看水域产品怎样判断风险，再看通用视频系统怎样减少打扰。</p>
+      <div class="rows">
+        <article><h3>大华 · 漂浮物监测</h3><div>
+          <p>大华在桥梁、泵站等重点水域关注大件物体和异常聚集，结合雷达与视频跟踪，向中心推送抓拍和实时画面。这样设计，调度员可以先判断哪里可能堵塞，再决定是否派人处置。</p>
+          <p>我的场景还需要发现零散的小件垃圾。如果只把体积和聚集当作入口，一只塑料瓶可能从记录中消失。我会把发现与通知分开，小件保留巡检记录，持续聚集才提升优先级，并把前后画面一起交给值班员。</p>
+        </div></article>
+        <article><h3>Frigate · 区域告警</h3><div>
+          <p>Frigate 用检测框底边中点判断目标是否进入区域，还能要求最短停留时间。判断行人是否走进门口时，脚下位置比衣袖是否擦过边缘更有意义，停留时间又能筛掉路过的人。</p>
+          <p>水面垃圾常常只有 CLIP 区域分数，直接要求稳定的目标框会丢掉这类线索。我会保留区域候选，用连续命中辅助排序。对快速漂近桥墩的目标，额外核对首次提醒延迟，防止等待过久。</p>
+        </div></article>
+      </div>
+      <div class="sources"><a target="_blank" rel="noopener" href="https://www.dahuatech.com/global/solutions/city-solutions/ecological-environment/floating-object-detection">大华漂浮物监测 <i data-icon="ArrowUpRight"></i></a><a target="_blank" rel="noopener" href="https://docs.frigate.video/configuration/zones/">Frigate 区域规则 <i data-icon="ArrowUpRight"></i></a><a target="_blank" rel="noopener" href="https://docs.frigate.video/configuration/review/">事件分级 <i data-icon="ArrowUpRight"></i></a></div>
+    </section>
+    <section id="thinking" class="chapter end" data-reveal>
+      <div class="eyebrow">03 &nbsp; / &nbsp; 行业思考</div>
+      <h2>从视频墙到事件复核台</h2>
+      <p>我会把巡检首页从多路视频墙改成按风险排序的事件列表。每条事件并排放原帧、可疑选区和前后几秒的变化，标出模型意见不一致的地方。值班员可以直接确认、忽略或纠正类别。下一轮评测优先回放这些分歧样本，检查相同的错误是否再次打断了人。</p>
+      <a class="back" href="../portfolio.html#work"><i data-icon="ArrowLeft"></i> 返回精选项目</a>
+    </section>
+  </main>
+  <footer id="contact" data-reveal></footer>
+</body>
+</html>

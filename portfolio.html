@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>李丹阳 · AI产品实习生个人作品集</title>
+  <meta name="description" content="李丹阳的 AI 产品项目、个人经历、荣誉奖项、校园任职、专业技能与联系方式。">
+  <meta name="theme-color" content="#060907">
+  <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/site.css">
+  <link rel="stylesheet" href="assets/home.css">
+  <script defer src="assets/icons.js"></script>
+  <script defer src="assets/site.js"></script>
+  <script defer src="assets/signal.js"></script>
+  <link rel="stylesheet" href="assets/motion.css">
+  <script defer blocking="render" src="assets/motion.js"></script>
+</head>
+<body data-root="">
+  <header class="header" id="top"></header>
+  <main class="portfolio">
+    <section class="profile panel">
+      <div class="signal-art"><canvas class="terrain" aria-hidden="true"></canvas></div>
+      <div class="eyebrow">AI产品实习生</div>
+      <h1>李丹阳 <span>Danyang Li</span></h1>
+      <p>一次误报会打断值班员，一次漏检可能丢掉微弱的回波。我把两种代价做进原型，让使用者亲手比较。</p>
+      <a class="button" href="#work">查看作品 <i data-icon="ArrowDownRight"></i></a>
+    </section>
+    <section id="about" class="section" data-reveal>
+      <div class="section-title"><h2>个人经历</h2><span>ABOUT ME</span></div>
+      <div class="bio">
+        <figure><img src="assets/danyang.jpg" alt="李丹阳本人照片"></figure>
+        <div class="education">
+          <p>我现为电子科技大学航空宇航科学与技术专业硕士研究生，研究方向为多模态视觉感知与激光回波信号处理。在铁路桥梁水域巡检项目中，我负责多模态决策融合与事件级评测，并参与端侧部署。在激光回波项目中，我担任产品负责人，围绕低信噪比下的弱回波检测与相邻回波分离，设计对照实验，以检出率、虚警率和定位误差评估算法方案。</p>
+          <div><time>2025.09 — 至今</time><strong>电子科技大学</strong>航空宇航科学与技术 · 推免硕士 · 预计 2028 年毕业</div>
+          <div><time>2021.09 — 2025.06</time><strong>太原理工大学</strong>光电信息科学与工程 · 本科</div>
+          <a class="email" href="mailto:l19935440124@163.com"><i data-icon="Mail"></i>l19935440124@163.com</a>
+        </div>
+        <dl class="facts">
+          <div><dt>桥下巡检 · 合成回放记录</dt><dd>3,600 <small>条</small></dd></div>
+          <div><dt>激光回波 · 单表面实测射线</dt><dd>64 <small>条</small></dd></div>
+        </dl>
+      </div>
+      <div class="campus" id="campus" data-reveal>
+        <section>
+          <h3><i data-icon="Trophy"></i>荣誉奖项</h3>
+          <dl>
+            <div><dt>电子科技大学</dt><dd>二等奖学金（连续两年）、优秀研究生</dd></div>
+            <div><dt>太原理工大学</dt><dd>优秀毕业生、优秀团员</dd></div>
+          </dl>
+        </section>
+        <section>
+          <h3><i data-icon="GraduationCap"></i>校园任职</h3>
+          <dl>
+            <div><dt>研究生阶段</dt><dd>研究生党支部组织委员、班级团支书</dd></div>
+            <div><dt>本科阶段</dt><dd>院科协组织部部长、班级团支书</dd></div>
+          </dl>
+        </section>
+      </div>
+    </section>
+    <section class="section" id="work" data-reveal>
+      <div class="section-title"><h2>精选项目</h2><span>SELECTED WORK</span></div>
+      <div class="projects">
+        <a class="project" href="water/index.html">
+          <div class="art"><img src="water/bridge.png" alt="列车穿过深绿色水面，AI 场景示意"></div>
+          <div class="project-info">
+            <div class="eyebrow">01 &nbsp; / &nbsp; 多模态视觉</div>
+            <h3>水域多模态巡检</h3>
+            <p>铁路桥下的垃圾样本少，YOLOv8 容易漏掉陌生物体。我把 CLIP 的区域判断加入候选，交给 Qwen 复核分歧。预设答案回放中，误报从 5 次降到 2 次。</p>
+            <span>体验分级复核 <i data-icon="ArrowRight"></i></span>
+          </div>
+        </a>
+        <a class="project" href="echo/index.html">
+          <div class="art signal-art"><canvas class="terrain" aria-label="点阵回波曲面的可视化示意"></canvas></div>
+          <div class="project-info">
+            <div class="eyebrow">02 &nbsp; / &nbsp; 智能感知</div>
+            <h3>激光回波检测</h3>
+            <p>作为产品负责人，我从漏检和虚警案例出发，拆解波形重建、干扰分离与检测任务。常规合成组中，1,920 个空白帧的虚警从 472 帧降到 1 帧。</p>
+            <span>查看失败案例 <i data-icon="ArrowRight"></i></span>
+          </div>
+        </a>
+      </div>
+    </section>
+    <section id="skills" class="section" data-reveal>
+      <div class="section-title"><h2>个人优势</h2><span>HOW I WORK</span></div>
+      <div class="skills">
+        <article>
+          <i data-icon="ScanLine"></i>
+          <h3>从漏检样本定位问题</h3>
+          <p>水面上的塑料瓶被漏检，可能是分类词表覆盖不足，也可能是瓶子在画面里太小。我固定同一张合成图和词表，只改变取景范围。</p>
+          <p>框选后，CLIP 的垃圾类得分从 <strong>15% 升至 36%</strong>，高于同一选区的「干净水面」（29%）。下一步，我会用更多样本验证自动划分水面区域能否减少漏检。</p>
+          <a href="water/index.html#experience">对比整帧与局部 <i data-icon="ArrowRight"></i></a>
+        </article>
+        <article>
+          <i data-icon="SlidersHorizontal"></i>
+          <h3>设计分级复核流程</h3>
+          <p>端侧大模型分析一帧约需 20 秒。我设计了分级规则，让 YOLOv8 和 CLIP 先筛查。两路均达标时直接告警，单路命中或判断冲突时再交给 Qwen3-VL 复核。</p>
+          <p>我用预设复核答案回放 3,600 条合成记录。直接取并集和分级复核都检出了 12 个事件中的 10 个，后者将<strong>误报从 5 次降至 2 次</strong>。</p>
+          <a href="water/index.html#fusion">试用复核规则 <i data-icon="ArrowRight"></i></a>
+        </article>
+        <article>
+          <i data-icon="ChartNoAxesCombined"></i>
+          <h3>用对照实验选择方案</h3>
+          <p>在激光回波项目中，我把两类容易混淆的样本放进同一轮验收，检查算法能否分开相邻双峰，同时保留完整的宽单峰。</p>
+          <p>静态合成实验中，给 CNN 加入自注意力后，双峰完整匹配率<strong>提高 6 个百分点</strong>，宽单峰误拆率也从 7.10% 升至 11.74%。我将该模型保留为分峰对照，继续验证误拆风险。</p>
+          <a href="echo/index.html#network">查看模型对照 <i data-icon="ArrowRight"></i></a>
+        </article>
+      </div>
+    </section>
+    <section id="toolkit" class="section" data-reveal>
+      <div class="section-title"><h2>技能与证书</h2><span>TOOLKIT</span></div>
+      <dl class="toolkit">
+        <div>
+          <dt>产品设计与评测</dt>
+          <dd>拆解巡检流程，定义告警条件和人工复核规则。合并相邻告警，匹配标注事件，对比 6 种检测策略。</dd>
+          <dd>事件召回率 · F1 · 每小时误报次数</dd>
+        </div>
+        <div>
+          <dt>建模与实验分析</dt>
+          <dd>用 MATLAB 仿真回波并做匹配滤波，用 PyTorch 训练 CNN-Transformer，通过消融实验分析各模块的贡献。</dd>
+          <dd>Python · MATLAB · PyTorch</dd>
+        </div>
+        <div>
+          <dt>视觉应用开发</dt>
+          <dd>处理视频帧和水面选区，对齐 YOLOv8 检测框与 CLIP 分类结果，使用 Qt 信号槽和多线程更新巡检界面。</dd>
+          <dd>C++17 · Qt 5 · OpenCV · CMake</dd>
+        </div>
+        <div>
+          <dt>端侧部署与调试</dt>
+          <dd>参与 RK3588 多模型部署，监控可用内存，结合推理耗时调整检测和大模型分析的采样周期。</dd>
+          <dd>Linux · RK3588 · RKNN · RKLLM</dd>
+        </div>
+        <div class="certificates">
+          <dt>资格证书</dt>
+          <dd>大学英语六级（CET-6）</dd>
+          <dd>飞腾认证硬件工程师</dd>
+        </div>
+      </dl>
+    </section>
+  </main>
+  <footer id="contact" data-reveal></footer>
+</body>
+</html>
